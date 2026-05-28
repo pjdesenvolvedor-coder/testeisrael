@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Webhook IsraelCodigos</title>
+
+  <style>
+
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+      font-family:Arial, sans-serif;
+    }
+
+    body{
+      background:#f1f5f9;
+      color:#0f172a;
+      padding:40px;
+    }
+
+    .container{
+      max-width:900px;
+      margin:auto;
+    }
+
+    .card{
+      background:white;
+      padding:25px;
+      border-radius:18px;
+      margin-bottom:25px;
+      border:2px solid #dbeafe;
+      box-shadow:0 5px 20px rgba(0,0,0,0.08);
+    }
+
+    h1{
+      color:#2563eb;
+      margin-bottom:15px;
+    }
+
+    p{
+      font-size:16px;
+      color:#334155;
+    }
+
+    .url{
+      background:#eff6ff;
+      color:#2563eb;
+      padding:18px;
+      border-radius:12px;
+      margin-top:15px;
+      font-size:18px;
+      border:2px solid #bfdbfe;
+      word-break:break-all;
+      font-weight:bold;
+    }
+
+    .online{
+      margin-top:15px;
+      color:#16a34a;
+      font-weight:bold;
+    }
+
+    pre{
+      background:#eff6ff;
+      color:#0f172a;
+      padding:20px;
+      border-radius:12px;
+      overflow:auto;
+      max-height:500px;
+      margin-top:15px;
+      border:2px solid #bfdbfe;
+    }
+
+    .topbar{
+      width:100%;
+      height:8px;
+      background:linear-gradient(90deg,#2563eb,#60a5fa);
+      border-radius:20px;
+      margin-bottom:30px;
+    }
+
+  </style>
+</head>
+<body>
+
+<div class="container">
+
+  <div class="topbar"></div>
+
+  <div class="card">
+
+    <h1>Webhook Receiver</h1>
+
+    <p>
+      Sua rota webhook fixa:
+    </p>
+
+    <div class="url" id="webhookUrl">
+      carregando...
+    </div>
+
+    <div class="online">
+      ● Servidor Online
+    </div>
+
+  </div>
+
+  <div class="card">
+
+    <h1>Último POST recebido</h1>
+
+    <pre id="logs">
+Nenhuma requisição recebida ainda...
+    </pre>
+
+  </div>
+
+</div>
+
+<script>
+
+  // URL do webhook
+  document.getElementById("webhookUrl").innerText =
+    window.location.origin + "/api/israelcodigos";
+
+  // Atualiza logs
+  async function atualizarLogs(){
+
+    try{
+
+      const req = await fetch("/logs");
+
+      const data = await req.json();
+
+      document.getElementById("logs").innerText =
+        JSON.stringify(data, null, 2);
+
+    }catch(e){
+
+      console.log(e);
+
+    }
+
+  }
+
+  setInterval(atualizarLogs, 2000);
+
+</script>
+
+<!--
+
+====================================================
+BACKEND NODE.JS
+SALVE COMO server.js
+====================================================
+
+const express = require("express");
+
+const app = express();
+
+app.use(express.json());
+
+let ultimoPost = {
+  status: "aguardando webhook..."
+};
+
+====================================================
+ROTA WEBHOOK
+====================================================
+
+app.post("/api/israelcodigos", (req, res) => {
+
+  ultimoPost = {
+    horario: new Date(),
+    body: req.body,
+    headers: req.headers
+  };
+
+  console.log("Webhook recebido:");
+  console.log(ultimoPost);
+
+  res.json({
+    sucesso: true,
+    mensagem: "Webhook recebido!"
+  });
+
+});
+
+====================================================
+LOGS
+====================================================
+
+app.get("/logs", (req, res) => {
+  res.json(ultimoPost);
+});
+
+====================================================
+SITE
+====================================================
+
+app.use(express.static("."));
+
+====================================================
+INICIAR SERVIDOR
+====================================================
+
+app.listen(3000, () => {
+
+  console.log("Servidor rodando");
+
+  console.log("http://localhost:3000");
+
+});
+
+====================================================
+INSTALAR
+====================================================
+
+npm init -y
+
+npm install express
+
+====================================================
+RODAR
+====================================================
+
+node server.js
+
+====================================================
+WEBHOOK FINAL
+====================================================
+
+http://SEU-DOMINIO/api/israelcodigos
+
+====================================================
+TESTE POST
+====================================================
+
+POST:
+http://localhost:3000/api/israelcodigos
+
+JSON:
+{
+  "nome":"Israel",
+  "mensagem":"Teste funcionando"
+}
+
+====================================================
+
+-->
+
+</body>
+</html>
